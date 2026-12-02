@@ -6,6 +6,8 @@ import { ConfigModule } from '@nestjs/config';
 import { GraphQLModule} from '@nestjs/graphql';
 import { ApolloDriver} from '@nestjs/apollo';
 import { AppResolver } from './app.resolver.js';
+import { ComponentsModule } from './components/components.module.js';
+import { DatabaseModule } from './database/database.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -26,6 +28,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
       serviceId: 'nestar',
     }),
+    
+    ComponentsModule,
+    
+    DatabaseModule,
   ],
   controllers: [AppController],
   providers: [AppService, AppResolver],
