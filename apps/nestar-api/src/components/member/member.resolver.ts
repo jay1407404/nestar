@@ -1,6 +1,6 @@
 import { Args, Field, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { MemberService } from './member.service.js';
-import { InternalServerErrorException, UsePipes, ValidationPipe } from '@nestjs/common';
+import { InternalServerErrorException } from '@nestjs/common';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
 import { Member } from '../../libs/dto/member/member.js';
 
@@ -9,7 +9,6 @@ export class MemberResolver {
     constructor(private readonly memberService: MemberService) { }
 
     @Mutation(() => Member)
-    @UsePipes(ValidationPipe)
     public async signup(@Args
         ('input') input: MemberInput): Promise<Member> {
         try {
