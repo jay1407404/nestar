@@ -3,11 +3,12 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ConfigModule } from '@nestjs/config';
-import { GraphQLModule} from '@nestjs/graphql';
-import { ApolloDriver} from '@nestjs/apollo';
+import { GraphQLModule } from '@nestjs/graphql';
+import { ApolloDriver } from '@nestjs/apollo';
 import { AppResolver } from './app.resolver.js';
 import { ComponentsModule } from './components/components.module.js';
 import { DatabaseModule } from './database/database.module.js';
+import { T } from './libs/types/common.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -18,22 +19,23 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       playground: true,
       uploads: false,
       autoSchemaFile: true,
+      formatError: (error: T) => {
+        console.log('error:', error);
+        const graphQLFormattedError = {
+          message: 
+          error?.extensions?.exception?.response?.message ||
+          error?.extensions?.response?.message ||
+          error?.message,
+      };
+      console.log('GRAPHQL GLOBAL ERR:',
+        graphQLFormattedError);
+      return graphQLFormattedError;
+    },
     }),
-    
-    // Distributed tracing, auto-correlated logs, request/job metrics, error
-    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
-    // then run `npx @nestjs/observe link` to write your key pair into .env.
-    ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-      serviceId: 'nestar',
-    }),
-    
-    ComponentsModule,
-    
-    DatabaseModule,
+ComponentsModule,
+  DatabaseModule, 
   ],
-  controllers: [AppController],
+controllers: [AppController],
   providers: [AppService, AppResolver],
 })
-export class AppModule {}
+export class AppModule { }
