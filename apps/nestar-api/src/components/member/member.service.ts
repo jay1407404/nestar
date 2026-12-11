@@ -1,6 +1,6 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotImplementedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, mongo } from 'mongoose';
 import { Member } from '../../libs/dto/member/member.js';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
 import { MemberStatus } from '../../libs/enums/member.enum.js';
@@ -23,8 +23,10 @@ export class MemberService {
             result.accessToken = await this.authService.createToken(result);
             return result;
         } catch (err) {
-            if (err instanceof Error) console.log(err.message);
-            throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
+            if (err instanceof mongo.MongoServerError && err.code === 11000) {
+                throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
+            }
+            throw err;
         }
     }
 
@@ -41,7 +43,7 @@ export class MemberService {
             throw new InternalServerErrorException(Message.BLOCKED_USER);
         }
 
-        const isMatch = await this.authService.comparePasswords(input.memberPassword, response.memberPassword);
+        const isMatch = response.memberPassword && await this.authService.comparePasswords(memberPassword, response.memberPassword);
         if (!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
         response.accessToken = await this.authService.createToken(response);
 
@@ -54,6 +56,14 @@ export class MemberService {
 
     public async getMember(): Promise<string> {
         return 'getMember executed!';
+    }
+
+    public async getAllMembersByAdmin(): Promise<string> {
+        throw new NotImplementedException();
+    }
+
+    public async updateMemberByAdmin(): Promise<string> {
+        throw new NotImplementedException();
     }
 }
 
