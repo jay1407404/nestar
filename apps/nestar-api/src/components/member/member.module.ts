@@ -3,17 +3,10 @@ import { MemberResolver } from './member.resolver.js';
 import { MemberService } from './member.service.js';
 import { MongooseModule } from '@nestjs/mongoose';
 import MemberSchema from '../../schemas/Member.model.js';
+import { AuthModule } from '../auth/auth.module.js';
 
 @Module({
-  imports: [
-    MongooseModule.forFeatureAsync([{
-      name: 'Member',
-      useFactory: () => MemberSchema.clone().set(
-        'collection',
-        process.env.NODE_ENV === 'production' ? 'members' : 'member',
-      ),
-    }]),
-  ],
-  providers: [MemberResolver, MemberService]
+    imports: [MongooseModule.forFeature([{ name: 'Member', schema: MemberSchema }]), AuthModule],
+    providers: [MemberResolver, MemberService],
 })
 export class MemberModule {}

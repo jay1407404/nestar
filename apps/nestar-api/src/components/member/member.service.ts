@@ -5,17 +5,20 @@ import { Member } from '../../libs/dto/member/member.js';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
 import { MemberStatus } from '../../libs/enums/member.enum.js';
 import { Message } from '../../libs/enums/common.enum.js';
+import { AuthService } from '../auth/auth.service.js';
 
 @Injectable()
 export class MemberService {
-    constructor(@InjectModel('Member') private readonly memberModel: Model<Member>){}
+    constructor(@InjectModel('Member') private readonly memberModel: Model<Member>,
+    private authService: AuthService
+){}
 
 
     public async signup(input: MemberInput): Promise<Member> {
-        //TODO: HASH password 
-
+        input.memberPassword = await this.authService.hashPassword(input.memberPassword);
         try {
             const result = await this.memberModel.create(input);
+            
             //TODO: Authentication via Token
         return result;
         }catch(err) {
@@ -37,10 +40,10 @@ export class MemberService {
         throw new InternalServerErrorException(Message.BLOCKED_USER);
     }
 
-    // TODO: Compare passwords
-    const isMatch = memberPassword === response.memberPassword;
-    if (!isMatch)
+    const storedPassword = response.memberPassword;
+    if (!storedPassword || !(await this.authService.comparePasswords(memberPassword, storedPassword))) {
         throw new InternalServerErrorException(Message.WRONG_PASSWORD);
+    }
 
     return response;
 }
