@@ -10,43 +10,43 @@ import { AuthService } from '../auth/auth.service.js';
 @Injectable()
 export class MemberService {
     constructor(@InjectModel('Member') private readonly memberModel: Model<Member>,
-    private authService: AuthService
-){}
+        private authService: AuthService
+    ) { }
 
 
     public async signup(input: MemberInput): Promise<Member> {
         input.memberPassword = await this.authService.hashPassword(input.memberPassword);
         try {
             const result = await this.memberModel.create(input);
-            
+
             //TODO: Authentication via Token
-        return result;
-        }catch(err) {
+            result.accessToken = await this.authService.createToken(result);
+            return result;
+        } catch (err) {
             if (err instanceof Error) console.log(err.message);
             throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
         }
     }
 
     public async login(input: LoginInput): Promise<Member> {
-    const { memberNick, memberPassword } = input;
-    const response: Member | null = await this.memberModel
-        .findOne({ memberNick: memberNick })
-        .select('+memberPassword')
-        .exec();
+        const { memberNick, memberPassword } = input;
+        const response: Member | null = await this.memberModel
+            .findOne({ memberNick: memberNick })
+            .select('+memberPassword')
+            .exec();
 
-    if (!response || response.memberStatus === MemberStatus.DELETE) {
-        throw new InternalServerErrorException(Message.NO_MEMBER_NICK);
-    } else if (response.memberStatus === MemberStatus.BLOCK) {
-        throw new InternalServerErrorException(Message.BLOCKED_USER);
+        if (!response || response.memberStatus === MemberStatus.DELETE) {
+            throw new InternalServerErrorException(Message.NO_MEMBER_NICK);
+        } else if (response.memberStatus === MemberStatus.BLOCK) {
+            throw new InternalServerErrorException(Message.BLOCKED_USER);
+        }
+
+        const isMatch = await this.authService.comparePasswords(input.memberPassword, response.memberPassword);
+        if (!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
+        response.accessToken = await this.authService.createToken(response);
+
+        return response;
     }
-
-    const storedPassword = response.memberPassword;
-    if (!storedPassword || !(await this.authService.comparePasswords(memberPassword, storedPassword))) {
-        throw new InternalServerErrorException(Message.WRONG_PASSWORD);
-    }
-
-    return response;
-}
 
     public async updateMember(): Promise<string> {
         return 'updateMember executed!';
@@ -56,4 +56,4 @@ export class MemberService {
         return 'getMember executed!';
     }
 }
- 
+
