@@ -1,5 +1,5 @@
 import { Schema } from 'mongoose';
-import { ViewGroup } from '../libs/enums/view.enum';
+import { ViewGroup } from '../libs/enums/view.enum.js';
 
 const ViewSchema = new Schema(
 	{
