@@ -10,6 +10,7 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
 import type { ObjectId } from 'mongoose';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
+import { shapeIntoMongoObjectId } from '../../libs/config.js';
 
 @Resolver()
 export class MemberResolver {
@@ -53,10 +54,11 @@ export class MemberResolver {
         return `Hi ${authMember.memberNick}, you are ${authMember.memberType} (memberId: ${authMember._id})`;
     }
 
-    @Query(() => String)
-    public async getMember(): Promise<string> {
+    @Query(() => Member)
+    public async getMember(@Args('memberId') input: string): Promise<Member> {
         console.log('Query: getMember');
-        return this.memberService.getMember();
+        const targetId = shapeIntoMongoObjectId(input);
+        return this.memberService.getMember(targetId);
     }
 
     //** ADMIN */
