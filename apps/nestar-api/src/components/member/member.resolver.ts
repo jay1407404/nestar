@@ -8,7 +8,8 @@ import { AuthMember } from '../auth/decorators/authMember.decorator.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
-import { ObjectId } from 'mongoose';
+import type { ObjectId } from 'mongoose';
+import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 
 @Resolver()
 export class MemberResolver {
@@ -26,13 +27,14 @@ export class MemberResolver {
         return this.memberService.login(input);
     }
 
-
-
     @UseGuards(AuthGuard)
     @Mutation(() => String)
-    public async updateMember(@AuthMember('_id') memberId: string): Promise<string> {
+    public async updateMember(
+        @Args('input') input: MemberUpdate,
+        @AuthMember('_id') memberId: ObjectId
+    ): Promise<Member> {
         console.log('Mutation: updateMember');
-        return this.memberService.updateMember();
+        return this.memberService.updateMember(memberId, input);
     }
 
     @UseGuards(AuthGuard)
