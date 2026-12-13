@@ -1,10 +1,10 @@
 import { BadRequestException, Injectable, InternalServerErrorException, NotImplementedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, mongo, ObjectId } from 'mongoose';
-import { Member } from '../../libs/dto/member/member.js';
-import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
-import { MemberStatus } from '../../libs/enums/member.enum.js';
-import { Message } from '../../libs/enums/common.enum.js';
+import { Member, Members } from '../../libs/dto/member/member.js';
+import { AgentsInquiry, LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
+import { MemberStatus, MemberType } from '../../libs/enums/member.enum.js';
+import { Direction, Message } from '../../libs/enums/common.enum.js';
 import { AuthService } from '../auth/auth.service.js';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import { T } from '../../libs/types/common.js';
@@ -94,6 +94,32 @@ export class MemberService {
             }
         }
         return targetMember;
+    }
+
+    public async getAgents(memberId: ObjectId, input: AgentsInquiry): Promise<Members> {
+        const { text } = input.search;
+        const match: T = { memberType: MemberType.AGENT, memberStatus: MemberStatus.ACTIVE };
+        const sort: T = { [input?.sort ?? 'createdAt']: input?.direction ?? Direction.DESC };
+
+        if (text) match.memberNick = { $regex: new RegExp(text, 'i') };
+        console.log('match:', match);
+
+        const result = await this.memberModel
+            .aggregate([
+                { $match: match },
+                { $sort: sort },
+                {
+                    $facet: {
+                        list: [{ $skip: (input.page - 1) * input.limit }, { $limit: input.limit }],
+                        metaCounter: [{ $count: 'total' }],
+                    },
+                },
+            ])
+            .exec();
+
+        console.log('result:', result);
+        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+        return result[0];
     }
 
     public async getAllMembersByAdmin(): Promise<string> {
