@@ -14,7 +14,7 @@ export class PropertyResolver {
 
     constructor(private readonly propertyService: PropertyService) { }
 
-    @Roles(MemberType.USER, MemberType.AGENT)
+    @Roles(MemberType.AGENT)
     @UseGuards(RolesGuard)
     @Mutation(() => Property)
     public async createProperty(
