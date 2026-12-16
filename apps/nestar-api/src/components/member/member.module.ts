@@ -10,7 +10,7 @@ import { ViewModule } from '../view/view.module.js';
   imports: [MongooseModule.forFeature([{
     name: 'Member',
     schema: MemberSchema
-  }
+  },
   ]),
     AuthModule,
     ViewModule
