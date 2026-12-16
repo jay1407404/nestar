@@ -10,5 +10,5 @@ declare module 'graphql-upload' {
     }
 
     export const GraphQLUpload: GraphQLScalarType;
-    export function graphqlUploadExpress(): RequestHandler;
+    export function graphqlUploadExpress(options?: { maxFileSize?: number; maxFiles?: number }): RequestHandler;
 }

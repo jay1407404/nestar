@@ -55,6 +55,14 @@ export class MemberService {
         return response;
     }
 
+    public async saveMemberImage(memberId: ObjectId, memberImage: string): Promise<void> {
+        const result = await this.memberModel.updateOne(
+            { _id: memberId, memberStatus: MemberStatus.ACTIVE },
+            { $set: { memberImage } },
+        ).exec();
+        if (!result.matchedCount) throw new InternalServerErrorException(Message.UPLOAD_FAILED);
+    }
+
     public async updateMember(memberId: ObjectId, input: MemberUpdate): Promise<Member> {
         const result: Member | null = await this.memberModel
             .findOneAndUpdate(

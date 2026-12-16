@@ -1,0 +1,16 @@
+# Variables (replace placeholders with your values)
+# {
+#   "input": {
+#     "_id": "{{targetMemberId}}",
+#     "memberFullName": "{{memberFullName}}"
+#   }
+# }
+
+mutation UpdateMemberByAdmin($input: MemberUpdate!) {
+  updateMemberByAdmin(input: $input) {
+    _id
+    memberNick
+    memberImage
+    memberType
+  }
+}

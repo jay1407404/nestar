@@ -1,0 +1,22 @@
+# Variables (replace placeholders with your values)
+# {
+#   "input": {
+#     "page": 1,
+#     "limit": 10,
+#     "search": {}
+#   }
+# }
+
+query GetAgents($input: AgentsInquiry!) {
+  getAgents(input: $input) {
+    list {
+      _id
+      memberNick
+      memberImage
+      memberType
+    }
+    metaCounter {
+      total
+    }
+  }
+}

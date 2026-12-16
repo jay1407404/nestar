@@ -13,7 +13,9 @@ import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import { getSerialForImage, shapeIntoMongoObjectId, validMimeTypes } from '../../libs/config.js';
 import { WithoutGuard } from '../auth/guards/without.guard.js';
 import { GraphQLUpload, type FileUpload } from 'graphql-upload';
-import { createWriteStream } from 'fs';
+import { createWriteStream } from 'node:fs';
+import { mkdir, rm } from 'node:fs/promises';
+import { pipeline } from 'node:stream/promises';
 import { Message } from '../../libs/enums/common.enum.js';
 
 @Resolver()
@@ -92,33 +94,31 @@ export class MemberResolver {
 
     //** Uploader */
 
-@UseGuards(AuthGuard)
-@Mutation((returns) => String)
-public async imageUploader(
-    @Args({ name: 'file', type: () => GraphQLUpload })
-{ createReadStream, filename, mimetype }: FileUpload,
-    @Args('target') target: String,
-): Promise < string > {
-    console.log('Mutation: imageUploader');
+    @UseGuards(AuthGuard)
+    @Mutation(() => String)
+    public async imageUploader(
+        @Args({ name: 'file', type: () => GraphQLUpload }) file: Promise<FileUpload>,
+        @Args('target', { type: () => String }) target: string,
+        @AuthMember('_id') memberId: ObjectId,
+    ): Promise<string> {
+        const folder = target === 'member' ? 'members' : target;
+        if (!['members', 'article', 'property'].includes(folder)) throw new Error(Message.UPLOAD_FAILED);
+        const { createReadStream, filename, mimetype } = await file;
+        if (!filename) throw new Error(Message.UPLOAD_FAILED);
+        if (!validMimeTypes.includes(mimetype)) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);
 
-    if(!filename) throw new Error(Message.UPLOAD_FAILED);
-    const validMime = validMimeTypes.includes(mimetype);
-    if(!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);
-
-    const imageName = getSerialForImage(filename);
-    const url = `uploads/${target}/${imageName}`;
-    const stream = createReadStream();
-
-    const result = await new Promise((resolve, reject) => {
-        stream
-            .pipe(createWriteStream(url))
-            .on('finish', async () => resolve(true))
-            .on('error', () => reject(false));
-    });
-    if(!result) throw new Error(Message.UPLOAD_FAILED);
-
-    return url;
-}
+        const directory = `uploads/${folder}`;
+        await mkdir(directory, { recursive: true });
+        const url = `${directory}/${getSerialForImage(mimetype === 'image/png' ? 'image.png' : 'image.jpg')}`;
+        try {
+            await pipeline(createReadStream(), createWriteStream(url));
+            if (folder === 'members') await this.memberService.saveMemberImage(memberId, url);
+            return url;
+        } catch (error) {
+            await rm(url, { force: true });
+            throw error;
+        }
+    }
 
 @UseGuards(AuthGuard)
 @Mutation((returns) => [String])
