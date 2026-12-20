@@ -8,7 +8,7 @@ import { ViewGroup } from '../../libs/enums/view.enum.js';
 import type { StatisticModifier, T } from '../../libs/types/common.js';
 import type { Model, ObjectId, Types } from 'mongoose';
 import { BoardArticle, BoardArticles } from '../../libs/dto/board-article/board-article.js';
-import { BoardArticleInput, BoardArticlesInquiry } from '../../libs/dto/board-article/board-article.input.js';
+import { AllBoardArticlesInquiry, BoardArticleInput, BoardArticlesInquiry } from '../../libs/dto/board-article/board-article.input.js';
 import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update.js';
 import { InjectModel } from '@nestjs/mongoose';
 
@@ -151,6 +151,65 @@ export class BoardArticleService {
 
         return result[0];
     }
+
+    public async getAllBoardArticlesByAdmin(input: AllBoardArticlesInquiry): Promise<BoardArticles> {
+        const { page, limit, sort, direction, search } = input;
+
+        const match: T = {};
+        const sortQuery: T = { [sort ?? 'createdAt']: direction ?? -1 };
+
+        if (search.articleStatus) match.articleStatus = search.articleStatus;
+        if (search.articleCategory) match.articleCategory = search.articleCategory;
+        if (search.text) match.articleTitle = { $regex: new RegExp(search.text, 'i') };
+
+        const result = await this.boardArticleModel
+            .aggregate([
+                { $match: match },
+                { $sort: sortQuery },
+                {
+                    $facet: {
+                        list: [
+                            { $skip: (page - 1) * limit },
+                            { $limit: limit },
+                            lookupMember,
+                            { $unwind: '$memberData' },
+                        ],
+                        metaCounter: [{ $count: 'total' }],
+                    },
+                },
+            ])
+            .exec();
+
+        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+        return result[0];
+    }
+
+    public async updateBoardArticleByAdmin(input: BoardArticleUpdate): Promise<BoardArticle> {
+        const { _id, articleStatus } = input;
+
+        const result = await this.boardArticleModel
+            .findOneAndUpdate({ _id: _id }, input, { new: true })
+            .exec();
+
+        if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+
+        return result;
+    }
+
+    public async removeBoardArticleByAdmin(articleId: ObjectId): Promise<BoardArticle> {
+        const result = await this.boardArticleModel
+            .findOneAndDelete({
+                _id: articleId,
+                articleStatus: BoardArticleStatus.DELETE,
+            })
+            .exec();
+
+        if (!result) throw new InternalServerErrorException(Message.REMOVE_FAILED);
+
+        return result;
+    }
+
 
     public async boardArticleStatsEditor(input: StatisticModifier): Promise<BoardArticle> {
         const { _id, targetKey, modifier } = input;
