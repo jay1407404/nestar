@@ -138,7 +138,7 @@ export class BoardArticleService {
                             { $limit: limit },
                             lookupMember,
                             { $unwind: '$memberData' },
-                        ],
+                        ], 
                         metaCounter: [
                             { $count: 'total' },
                         ],
