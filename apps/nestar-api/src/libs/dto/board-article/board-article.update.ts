@@ -1,13 +1,13 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { IsNotEmpty, IsOptional, Length } from 'class-validator';
 import { BoardArticleStatus } from '../../enums/board-article.enum.js';
-import type { ObjectId } from 'mongoose';
+import type { Types } from 'mongoose';
 
 @InputType()
 export class BoardArticleUpdate {
 	@IsNotEmpty()
 	@Field(() => String)
-	_id: ObjectId;
+	_id: Types.ObjectId;
 
 	@IsOptional()
 	@Field(() => BoardArticleStatus, { nullable: true })

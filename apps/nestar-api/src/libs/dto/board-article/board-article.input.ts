@@ -1,6 +1,6 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { IsIn, IsNotEmpty, IsOptional, Length, Min } from 'class-validator';
-import type { ObjectId } from 'mongoose';
+import type { Types } from 'mongoose';
 import { BoardArticleCategory, BoardArticleStatus } from '../../enums/board-article.enum.js';
 import { Direction } from '../../enums/common.enum.js';
 
@@ -24,7 +24,7 @@ export class BoardArticleInput {
 	@Field(() => String, { nullable: true })
 	articleImage?: string;
 
-	memberId?: ObjectId;
+	memberId?: Types.ObjectId;
 }
 
 @InputType()
@@ -39,7 +39,7 @@ class BAISearch {
 
 	@IsOptional()
 	@Field(() => String, { nullable: true })
-	memberId?: ObjectId;
+	memberId?: Types.ObjectId;
 }
 
 @InputType()
