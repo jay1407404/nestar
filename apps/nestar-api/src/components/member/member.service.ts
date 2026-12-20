@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, InternalServerErrorException, NotImplementedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, mongo, ObjectId } from 'mongoose';
+import { Model, mongo, ObjectId, Types } from 'mongoose';
 import { Member, Members } from '../../libs/dto/member/member.js';
 import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input.js';
 import { MemberStatus, MemberType } from '../../libs/enums/member.enum.js';
@@ -81,7 +81,7 @@ export class MemberService {
         return result;
     }
 
-    public async getMember(memberId: ObjectId, targetId: ObjectId): Promise<Member> {
+    public async getMember(memberId: ObjectId | null, targetId: Types.ObjectId): Promise<Member> {
         const search: T = {
             _id: targetId,
             memberStatus: {
