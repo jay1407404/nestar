@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import moment from 'moment';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { HydratedDocument, InferSchemaType, Model, ObjectId, Types } from 'mongoose';
 import type PropertySchema from '../../schemas/Property.model.js';
@@ -8,7 +9,8 @@ import { Message } from '../../libs/enums/common.enum.js';
 import { MemberService } from '../member/member.service.js';
 import { ViewService } from '../view/view.service.js';
 import { ViewGroup } from '../../libs/enums/view.enum.js';
-import type { StatisticModifier } from '../../libs/types/common.js';
+import type { StatisticModifier, T } from '../../libs/types/common.js';
+import { PropertyUpdate } from '../../libs/dto/property/property.update.js';
 
 type Property = InferSchemaType<typeof PropertySchema>;
 
@@ -71,5 +73,34 @@ export class PropertyService {
             )
             .orFail(() => new NotFoundException(Message.NO_DATA_FOUND))
             .exec();
+    }
+
+    public async updateProperty(memberId: ObjectId, input: PropertyUpdate): Promise<HydratedDocument<Property>> {
+        const { propertyStatus } = input;
+        const search: T = {
+            _id: input._id,
+            memberId: memberId,
+            propertyStatus: PropertyStatus.ACTIVE,
+        };
+
+        if (propertyStatus === PropertyStatus.SOLD) input.soldAt = moment().toDate();
+        else if (propertyStatus === PropertyStatus.DELETE) input.deletedAt = moment().toDate();
+
+        const result = await this.propertyModel
+            .findOneAndUpdate(search, input, {
+                new: true,
+            })
+            .exec();
+        if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+
+        if (propertyStatus === PropertyStatus.SOLD || propertyStatus === PropertyStatus.DELETE) {
+            await this.memberService.memberStatsEditor({
+                _id: result.memberId,
+                targetKey: 'memberProperties',
+                modifier: -1,
+            });
+        }
+
+        return result;
     }
 }

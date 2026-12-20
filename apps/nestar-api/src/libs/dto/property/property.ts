@@ -51,7 +51,7 @@ export class Property {
     propertyImages: string[];
 
     @Field(() => String, { nullable: true })
-    propertyDesc?: string;
+    propertyDesc?: string | null;
 
     @Field(() => Boolean)
     propertyBarter: boolean;
@@ -63,13 +63,13 @@ export class Property {
     memberId: Types.ObjectId;
 
     @Field(() => Date, { nullable: true })
-    soldAt?: Date;
+    soldAt?: Date | null;
 
     @Field(() => Date, { nullable: true })
-    constructedAt?: Date;
+    constructedAt?: Date | null;
 
     @Field(() => Date, { nullable: true })
-    deletedAt?: Date;
+    deletedAt?: Date | null;
 
     @Field(() => Date)
     createdAt: Date;
