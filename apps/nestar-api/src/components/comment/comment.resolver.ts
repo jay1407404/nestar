@@ -9,6 +9,9 @@ import type { Types } from 'mongoose';
 import { Comment, Comments } from '../../libs/dto/comment/comment.js';
 import { CommentInput, CommentsInquiry } from '../../libs/dto/comment/comment.input.js';
 import { CommentUpdate } from '../../libs/dto/comment/comment.update.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { MemberType } from '../../libs/enums/member.enum.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
 
 @Resolver()
 export class CommentResolver {
@@ -44,5 +47,16 @@ export class CommentResolver {
     ): Promise<Comments> {
         console.log('Query: getComments');
         return await this.commentService.getComments(memberId, input);
+    }
+
+    /** ADMIN */
+
+    @Roles(MemberType.ADMIN)
+    @UseGuards(RolesGuard)
+    @Mutation((returns) => Comment)
+    public async removeCommentByAdmin(@Args('commentId') input: string): Promise<Comment> {
+        console.log('Mutation: removeCommentByAdmin');
+        const commentId = shapeIntoMongoObjectId(input);
+        return await this.commentService.removeCommentByAdmin(commentId);
     }
 }

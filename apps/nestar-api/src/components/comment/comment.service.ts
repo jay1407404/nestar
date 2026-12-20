@@ -7,7 +7,7 @@ import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
 import { CommentStatus } from '../../libs/enums/comment.enum.js';
 import { Message } from '../../libs/enums/common.enum.js';
 import type { T } from '../../libs/types/common.js';
-import type { Model, Types } from 'mongoose';
+import type { Model, ObjectId, Types } from 'mongoose';
 import { Comment, Comments } from '../../libs/dto/comment/comment.js';
 import { CommentInput, CommentsInquiry } from '../../libs/dto/comment/comment.input.js';
 import { CommentUpdate } from '../../libs/dto/comment/comment.update.js';
@@ -102,4 +102,11 @@ export class CommentService {
 
         return result[0];
     }
+
+    public async removeCommentByAdmin(input: ObjectId): Promise<Comment> {
+        const result = await this.commentModel.findByIdAndDelete(input);
+        if (!result) throw new InternalServerErrorException(Message.REMOVE_FAILED);
+        return result;
+    }
+
 }
