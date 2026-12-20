@@ -1,12 +1,12 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
-import { ObjectId } from 'mongoose';
-import { CommentGroup, CommentStatus } from '../../enums/comment.enum';
-import { Member, TotalCounter } from '../member/member';
+import type { Types } from 'mongoose';
+import { CommentGroup, CommentStatus } from '../../enums/comment.enum.js';
+import { Member, TotalCounter } from '../member/member.js';
 
 @ObjectType()
 export class Comment {
 	@Field(() => String)
-	_id: ObjectId;
+	_id: Types.ObjectId;
 
 	@Field(() => CommentStatus)
 	commentStatus: CommentStatus;
@@ -18,10 +18,10 @@ export class Comment {
 	commentContent: string;
 
 	@Field(() => String)
-	commentRefId: ObjectId;
+	commentRefId: Types.ObjectId;
 
 	@Field(() => String)
-	memberId: ObjectId;
+	memberId: Types.ObjectId;
 
 	@Field(() => Date)
 	createdAt: Date;

@@ -1,13 +1,13 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { IsNotEmpty, IsOptional, Length } from 'class-validator';
-import { CommentStatus } from '../../enums/comment.enum';
-import { ObjectId } from 'mongoose';
+import { CommentStatus } from '../../enums/comment.enum.js';
+import type { Types } from 'mongoose';
 
 @InputType()
 export class CommentUpdate {
 	@IsNotEmpty()
 	@Field(() => String)
-	_id: ObjectId;
+	_id: Types.ObjectId;
 
 	@IsOptional()
 	@Field(() => CommentStatus, { nullable: true })

@@ -10,16 +10,16 @@ import { MemberModule } from '../member/member.module.js';
 @Module({
   imports: [
     MongooseModule.forFeature([
-  {
-    name: 'Property',
-    schema: PropertySchema
-   },
-  ]),
+      {
+        name: 'Property',
+        schema: PropertySchema
+      },
+    ]),
     AuthModule,
     ViewModule,
     MemberModule,
   ],
-  providers: [PropertyResolver, PropertyService]
+  providers: [PropertyResolver, PropertyService],
+  exports: [PropertyService],
 })
-export class PropertyModule {}
- 
+export class PropertyModule { }

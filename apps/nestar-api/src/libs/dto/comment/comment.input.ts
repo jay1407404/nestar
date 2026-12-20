@@ -1,9 +1,9 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { IsIn, IsNotEmpty, IsOptional, Length, Min } from 'class-validator';
-import { ObjectId } from 'mongoose';
-import { CommentGroup } from '../../enums/comment.enum';
-import { Direction } from '../../enums/common.enum';
-import { availableCommentSorts } from '../../config';
+import type { Types } from 'mongoose';
+import { CommentGroup } from '../../enums/comment.enum.js';
+import { Direction } from '../../enums/common.enum.js';
+import { availableCommentSorts } from '../../config.js';
 
 @InputType()
 export class CommentInput {
@@ -18,16 +18,16 @@ export class CommentInput {
 
 	@IsNotEmpty()
 	@Field(() => String)
-	commentRefId: ObjectId;
+	commentRefId: Types.ObjectId;
 
-	memberId?: ObjectId;
+	memberId?: Types.ObjectId;
 }
 
 @InputType()
 class CISearch {
 	@IsNotEmpty()
 	@Field(() => String)
-	commentRefId: ObjectId;
+	commentRefId: Types.ObjectId;
 }
 
 @InputType()
