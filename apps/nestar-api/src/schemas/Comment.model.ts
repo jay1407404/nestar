@@ -1,5 +1,5 @@
 import { Schema } from 'mongoose';
-import { CommentGroup, CommentStatus } from '../libs/enums/comment.enum';
+import { CommentGroup, CommentStatus } from '../libs/enums/comment.enum.js';
 
 const CommentSchema = new Schema(
 	{

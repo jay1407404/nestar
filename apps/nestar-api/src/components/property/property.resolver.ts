@@ -1,7 +1,7 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { PropertyService } from './property.service.js';
-import { Property } from '../../libs/dto/property/property.js';
-import { PropertyInput } from '../../libs/dto/property/ptoperty.input.js';
+import { Properties, Property } from '../../libs/dto/property/property.js';
+import { PropertiesInquiry, PropertyInput } from '../../libs/dto/property/ptoperty.input.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
@@ -50,6 +50,17 @@ export class PropertyResolver {
         console.log('Mutation: updateProperty');
         input._id = shapeIntoMongoObjectId(input._id);
         return await this.propertyService.updateProperty(memberId, input);
+    }
+
+
+    @UseGuards(WithoutGuard)
+    @Query(() => Properties)
+    public async getProperties(
+        @Args('input') input: PropertiesInquiry,
+        @AuthMember('_id') memberId: ObjectId,
+    ): Promise<Properties> {
+        console.log('Query: getProperties');
+        return await this.propertyService.getProperties(memberId, input);
     }
 
 }
