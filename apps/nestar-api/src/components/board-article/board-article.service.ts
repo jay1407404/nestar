@@ -1,5 +1,8 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { MemberService } from '../member/member.service.js';
+import { LikeService } from '../like/like.service.js';
+import { LikeGroup } from '../../libs/enums/like.enum.js';
+import type { LikeInput } from '../../libs/dto/like/like.input.js';
 import { ViewService } from '../view/view.service.js';
 import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
 import { Message } from '../../libs/enums/common.enum.js';
@@ -18,6 +21,7 @@ export class BoardArticleService {
         @InjectModel('BoardArticle') private readonly boardArticleModel: Model<BoardArticle>,
         private readonly memberService: MemberService,
         private readonly viewService: ViewService,
+        private readonly likeService: LikeService,
     ) { }
 
     public async createBoardArticle(memberId: Types.ObjectId, input: BoardArticleInput): Promise<BoardArticle> {
@@ -150,6 +154,17 @@ export class BoardArticleService {
         if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
         return result[0];
+    }
+
+    public async likeTargetBoardArticle(memberId: ObjectId, likeRefId: ObjectId): Promise<BoardArticle> {
+        const target = await this.boardArticleModel
+            .findOne({ _id: likeRefId, articleStatus: BoardArticleStatus.ACTIVE })
+            .exec();
+        if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+        const input: LikeInput = { memberId, likeRefId, likeGroup: LikeGroup.ARTICLE };
+        const modifier = await this.likeService.toggleLike(input);
+        return await this.boardArticleStatsEditor({ _id: target._id, targetKey: 'articleLikes', modifier });
     }
 
     public async getAllBoardArticlesByAdmin(input: AllBoardArticlesInquiry): Promise<BoardArticles> {
