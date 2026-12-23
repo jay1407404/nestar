@@ -1,3 +1,4 @@
+import { FollowModule } from '../follow/follow.module.js';
 import { Module } from '@nestjs/common';
 import { MemberResolver } from './member.resolver.js';
 import { MemberService } from './member.service.js';
@@ -15,6 +16,7 @@ import { LikeModule } from '../like/like.module.js';
   ]),
     AuthModule,
     ViewModule,
+    FollowModule,
     LikeModule
   ],
   providers: [MemberResolver, MemberService],

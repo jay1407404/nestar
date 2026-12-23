@@ -1,3 +1,4 @@
+import { MeFollowed } from '../follow/me-followed.js';
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 import type { Types } from 'mongoose';
 import { MemberAuthType, MemberStatus, MemberType } from '../../enums/member.enum.js';
@@ -86,6 +87,9 @@ export class Member {
 
     @Field(() => [MeLiked], { nullable: true })
     meLiked?: MeLiked[];
+
+    @Field(() => [MeFollowed], { nullable: true })
+    meFollowed?: MeFollowed[];
 }
 
 

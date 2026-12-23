@@ -1,3 +1,4 @@
+import { FollowService } from '../follow/follow.service.js';
 import { BadRequestException, Injectable, InternalServerErrorException, NotImplementedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, mongo, ObjectId, Types } from 'mongoose';
@@ -19,7 +20,8 @@ export class MemberService {
     constructor(@InjectModel('Member') private readonly memberModel: Model<Member>,
         private authService: AuthService,
         private viewService: ViewService,
-        private likeService: LikeService
+        private likeService: LikeService,
+        private followService: FollowService,
     ) { }
 
 
@@ -109,7 +111,7 @@ export class MemberService {
             const likeInput = { memberId: memberId, likeRefId: targetId, likeGroup: LikeGroup.MEMBER };
             targetMember.meLiked = await this.likeService.checkLikeExistence(likeInput);
 
-            //meFollowed
+            targetMember.meFollowed = await this.followService.checkFollowExistence(memberId, targetId);
         }
         return targetMember;
     }
