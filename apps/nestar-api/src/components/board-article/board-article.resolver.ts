@@ -31,7 +31,7 @@ export class BoardArticleResolver {
     @Query((returns) => BoardArticle)
     public async getBoardArticle(
         @Args('articleId') input: string,
-        @AuthMember('_id') memberId: ObjectId | null,
+        @AuthMember('_id') memberId: Types.ObjectId | null,
     ): Promise<BoardArticle> {
         console.log('Query: getBoardArticle');
         const articleId = shapeIntoMongoObjectId(input);
@@ -63,7 +63,7 @@ export class BoardArticleResolver {
     @Mutation(() => BoardArticle)
     public async likeTargetBoardArticle(
         @Args('articleId') input: string,
-        @AuthMember('_id') memberId: ObjectId,
+        @AuthMember('_id') memberId: Types.ObjectId,
     ): Promise<BoardArticle> {
         console.log('Mutation: likeTargetBoardArticle');
         const likeRefId = shapeIntoMongoObjectId(input);

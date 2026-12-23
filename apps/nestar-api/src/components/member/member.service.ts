@@ -85,7 +85,7 @@ export class MemberService {
         return result;
     }
 
-    public async getMember(memberId: ObjectId | null, targetId: Types.ObjectId): Promise<Member> {
+    public async getMember(memberId: Types.ObjectId | null, targetId: Types.ObjectId): Promise<Member> {
         const search: T = {
             _id: targetId,
             memberStatus: {
@@ -104,6 +104,12 @@ export class MemberService {
                 await this.memberModel.findOneAndUpdate(search, { $inc: { memberViews: 1 } }, { new: true }).exec();
                 targetMember.memberViews++;
             }
+
+            // meLiked
+            const likeInput = { memberId: memberId, likeRefId: targetId, likeGroup: LikeGroup.MEMBER };
+            targetMember.meLiked = await this.likeService.checkLikeExistence(likeInput);
+
+            //meFollowed
         }
         return targetMember;
     }
@@ -134,7 +140,7 @@ export class MemberService {
         return result[0];
     }
 
-    public async likeTargetMember(memberId: ObjectId, likeRefId: ObjectId): Promise<Member> {
+    public async likeTargetMember(memberId: Types.ObjectId, likeRefId: Types.ObjectId): Promise<Member> {
         const target = await this.memberModel.findOne({ _id: likeRefId, memberStatus: MemberStatus.ACTIVE }).exec();
         if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 

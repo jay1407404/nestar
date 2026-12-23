@@ -43,7 +43,7 @@ export class PropertyService {
         }
     }
 
-    public async getProperty(memberId: ObjectId | null, propertyId: Types.ObjectId): Promise<Property> {
+    public async getProperty(memberId: Types.ObjectId | null, propertyId: Types.ObjectId): Promise<Property> {
         const search = {
             _id: propertyId,
             propertyStatus: PropertyStatus.ACTIVE,
@@ -60,7 +60,9 @@ export class PropertyService {
                 targetProperty.propertyViews++;
             }
 
-            // meLiked
+            const likeInput = { memberId, likeRefId: propertyId, likeGroup: LikeGroup.PROPERTY };
+            const meLiked = await this.likeService.checkLikeExistence(likeInput);
+            Object.assign(targetProperty, { meLiked });
         }
 
         const memberData = await this.memberService.getMember(null, targetProperty.memberId);
@@ -204,7 +206,7 @@ export class PropertyService {
         return result[0];
     }
 
-    public async likeTargetProperty(memberId: ObjectId, likeRefId: ObjectId): Promise<HydratedDocument<Property>> {
+    public async likeTargetProperty(memberId: Types.ObjectId, likeRefId: Types.ObjectId): Promise<HydratedDocument<Property>> {
         const target = await this.propertyModel
             .findOne({ _id: likeRefId, propertyStatus: PropertyStatus.ACTIVE })
             .exec();

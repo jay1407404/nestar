@@ -1,14 +1,14 @@
 import { Field, ObjectType } from '@nestjs/graphql';
-import type { ObjectId } from 'mongoose';
+import type { Types } from 'mongoose';
 import { LikeGroup } from '../../enums/like.enum.js';
 
 @ObjectType()
 export class MeLiked {
 	@Field(() => String)
-	memberId: ObjectId;
+	memberId: Types.ObjectId;
 
 	@Field(() => String)
-	likeRefId: ObjectId;
+	likeRefId: Types.ObjectId;
 
 	@Field(() => Boolean)
 	myFavorite: boolean;
@@ -17,16 +17,16 @@ export class MeLiked {
 @ObjectType()
 export class Like {
 	@Field(() => String)
-	_id: ObjectId;
+	_id: Types.ObjectId;
 
 	@Field(() => LikeGroup)
 	likeGroup: LikeGroup;
 
 	@Field(() => String)
-	likeRefId: ObjectId;
+	likeRefId: Types.ObjectId;
 
 	@Field(() => String)
-	memberId: ObjectId;
+	memberId: Types.ObjectId;
 
 	@Field(() => Date)
 	createdAt: Date;

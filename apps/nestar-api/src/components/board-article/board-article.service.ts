@@ -43,7 +43,7 @@ export class BoardArticleService {
         }
     }
 
-    public async getBoardArticle(memberId: ObjectId | null, articleId: Types.ObjectId): Promise<BoardArticle> {
+    public async getBoardArticle(memberId: Types.ObjectId | null, articleId: Types.ObjectId): Promise<BoardArticle> {
         const search: T = {
             _id: articleId,
             articleStatus: BoardArticleStatus.ACTIVE,
@@ -71,6 +71,9 @@ export class BoardArticleService {
 
                 targetArticle.articleViews++;
             }
+
+            const likeInput = { memberId, likeRefId: articleId, likeGroup: LikeGroup.ARTICLE };
+            targetArticle.meLiked = await this.likeService.checkLikeExistence(likeInput);
         }
 
         targetArticle.memberData = await this.memberService.getMember(null, targetArticle.memberId);
@@ -156,7 +159,7 @@ export class BoardArticleService {
         return result[0];
     }
 
-    public async likeTargetBoardArticle(memberId: ObjectId, likeRefId: ObjectId): Promise<BoardArticle> {
+    public async likeTargetBoardArticle(memberId: Types.ObjectId, likeRefId: Types.ObjectId): Promise<BoardArticle> {
         const target = await this.boardArticleModel
             .findOne({ _id: likeRefId, articleStatus: BoardArticleStatus.ACTIVE })
             .exec();

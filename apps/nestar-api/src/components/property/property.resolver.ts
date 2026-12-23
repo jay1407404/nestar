@@ -34,7 +34,7 @@ export class PropertyResolver {
     @Query(() => Property)
     public async getProperty(
         @Args('propertyId') input: string,
-        @AuthMember('_id') memberId: ObjectId | null,
+        @AuthMember('_id') memberId: Types.ObjectId | null,
     ) {
         console.log('Query: getProperty');
         const propertyId = shapeIntoMongoObjectId(input);
@@ -79,7 +79,7 @@ export class PropertyResolver {
     @Mutation(() => Property)
     public async likeTargetProperty(
         @Args('propertyId') input: string,
-        @AuthMember('_id') memberId: ObjectId,
+        @AuthMember('_id') memberId: Types.ObjectId,
     ): Promise<Property> {
         console.log('Mutation: likeTargetProperty');
         const likeRefId = shapeIntoMongoObjectId(input);

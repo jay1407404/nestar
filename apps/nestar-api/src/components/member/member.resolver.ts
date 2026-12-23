@@ -8,7 +8,7 @@ import { AuthMember } from '../auth/decorators/authMember.decorator.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
-import type { ObjectId } from 'mongoose';
+import type { ObjectId, Types } from 'mongoose';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import { getSerialForImage, shapeIntoMongoObjectId, validMimeTypes } from '../../libs/config.js';
 import { WithoutGuard } from '../auth/guards/without.guard.js';
@@ -62,7 +62,7 @@ export class MemberResolver {
 
     @UseGuards(WithoutGuard)
     @Query(() => Member)
-    public async getMember(@Args('memberId') input: string, @AuthMember('_id') memberId: ObjectId): Promise<Member> {
+    public async getMember(@Args('memberId') input: string, @AuthMember('_id') memberId: Types.ObjectId | null): Promise<Member> {
         console.log('Query: getMember');
         const targetId = shapeIntoMongoObjectId(input);
         return await this.memberService.getMember(memberId, targetId);
@@ -79,7 +79,7 @@ export class MemberResolver {
     @Mutation(() => Member)
     public async likeTargetMember(
         @Args('memberId') input: string,
-        @AuthMember('_id') memberId: ObjectId,
+        @AuthMember('_id') memberId: Types.ObjectId,
     ): Promise<Member> {
         console.log('Mutation: likeTargetMember');
         const likeRefId = shapeIntoMongoObjectId(input);
