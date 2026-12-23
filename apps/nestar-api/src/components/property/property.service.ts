@@ -13,6 +13,9 @@ import { ViewService } from '../view/view.service.js';
 import { ViewGroup } from '../../libs/enums/view.enum.js';
 import type { StatisticModifier, T } from '../../libs/types/common.js';
 import { PropertyUpdate } from '../../libs/dto/property/property.update.js';
+import { LikeService } from '../like/like.service.js';
+import { LikeInput } from '../../libs/dto/like/like.input.js';
+import { LikeGroup } from '../../libs/enums/like.enum.js';
 
 type Property = InferSchemaType<typeof PropertySchema>;
 
@@ -21,6 +24,7 @@ export class PropertyService {
     constructor(@InjectModel('Property') private readonly propertyModel: Model<Property>,
         private memberService: MemberService,
         private viewService: ViewService,
+        private likeService: LikeService,
     ) { }
     public async createProperty(input: PropertyInput): Promise<HydratedDocument<Property>> {
         try {
@@ -63,7 +67,7 @@ export class PropertyService {
         return Object.assign(targetProperty, { memberData });
     }
 
-    public async propertyStatsEditor(input: StatisticModifier): Promise<Property> {
+    public async propertyStatsEditor(input: StatisticModifier): Promise<HydratedDocument<Property>> {
         const { _id, targetKey, modifier } = input;
         return await this.propertyModel
             .findByIdAndUpdate(
@@ -198,6 +202,25 @@ export class PropertyService {
         if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
         return result[0];
+    }
+
+    public async likeTargetProperty(memberId: ObjectId, likeRefId: ObjectId): Promise<HydratedDocument<Property>> {
+        const target = await this.propertyModel
+            .findOne({ _id: likeRefId, propertyStatus: PropertyStatus.ACTIVE })
+            .exec();
+        if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+        const input: LikeInput = {
+            memberId: memberId,
+            likeRefId: likeRefId,
+            likeGroup: LikeGroup.PROPERTY,
+        };
+
+        const modifier: number = await this.likeService.toggleLike(input);
+        const result = await this.propertyStatsEditor({ _id: target._id, targetKey: 'propertyLikes', modifier: modifier });
+
+        if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG);
+        return result;
     }
 
     public async getAllPropertiesByAdmin(input: AllPropertiesInquiry): Promise<Properties> {

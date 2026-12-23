@@ -11,6 +11,7 @@ import { AuthMember } from '../auth/decorators/authMember.decorator.js';
 import { WithoutGuard } from '../auth/guards/without.guard.js';
 import { shapeIntoMongoObjectId } from '../../libs/config.js';
 import { PropertyUpdate } from '../../libs/dto/property/property.update.js';
+import { AuthGuard } from '../auth/guards/auth.guard.js';
 
 @Resolver()
 export class PropertyResolver {
@@ -73,6 +74,19 @@ export class PropertyResolver {
         console.log('Query: getAgentProperties');
         return await this.propertyService.getAgentProperties(memberId, input);
     }
+
+    @UseGuards(AuthGuard)
+    @Mutation(() => Property)
+    public async likeTargetProperty(
+        @Args('propertyId') input: string,
+        @AuthMember('_id') memberId: ObjectId,
+    ): Promise<Property> {
+        console.log('Mutation: likeTargetProperty');
+        const likeRefId = shapeIntoMongoObjectId(input);
+        return await this.propertyService.likeTargetProperty(memberId, likeRefId);
+    }
+
+
 
     @Roles(MemberType.ADMIN)
     @UseGuards(RolesGuard)
