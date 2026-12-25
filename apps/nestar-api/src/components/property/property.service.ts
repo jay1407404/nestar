@@ -4,7 +4,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import type { HydratedDocument, InferSchemaType, Model, ObjectId, Types } from 'mongoose';
 import type PropertySchema from '../../schemas/Property.model.js';
 import type { Properties } from '../../libs/dto/property/property.js';
-import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
+import { lookupAuthMemberLiked, lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
 import { AgentPropertiesInquiry, AllPropertiesInquiry, PropertiesInquiry, PropertyInput } from '../../libs/dto/property/ptoperty.input.js';
 import { PropertyStatus } from '../../libs/enums/property.enum.js';
 import { Direction, Message } from '../../libs/enums/common.enum.js';
@@ -128,7 +128,7 @@ export class PropertyService {
                         list: [
                             { $skip: (input.page - 1) * input.limit },
                             { $limit: input.limit },
-                            // meLiked
+                            lookupAuthMemberLiked(memberId),
                             lookupMember,
                             { $unwind: '$memberData' },
                         ],
