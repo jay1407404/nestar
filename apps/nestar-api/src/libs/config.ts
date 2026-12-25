@@ -64,6 +64,47 @@ export const lookupAuthMemberLiked = (memberId: T | null, targetRefId: string = 
 	};
 };
 
+
+interface LookupAuthMemberFollowed {
+    followerId: T | null;
+    followingId: string;
+}
+
+export const lookupAuthMemberFollowed = (input: LookupAuthMemberFollowed) => {
+    const { followerId, followingId } = input;
+    return {
+        $lookup: {
+            from: 'follows',
+            let: {
+                localFollowerId: followerId,
+                localFollowingId: followingId,
+                localMyFollowing: true,
+            },
+            pipeline: [
+                {
+                    $match: {
+                        $expr: {
+                            $and: [
+                                { $eq: ['$followerId', '$$localFollowerId'] },
+                                { $eq: ['$followingId', '$$localFollowingId'] },
+                            ],
+                        },
+                    },
+                },
+                {
+                    $project: {
+                        _id: 0,
+                        followerId: 1,
+                        followingId: 1,
+                        myFollowing: '$$localMyFollowing',
+                    },
+                },
+            ],
+            as: 'meFollowed',
+        },
+    };
+};
+
 export const lookupMember = {
 	$lookup: {
 		from: 'members',
@@ -72,27 +113,6 @@ export const lookupMember = {
 		as: 'memberData',
 	},
 };
-
-export const lookupAuthMemberFollowed = (memberId: T | null, targetRefId: string = '$_id') => ({
-	$lookup: {
-		from: 'follows',
-		let: { localFollowingId: targetRefId, localFollowerId: memberId },
-		pipeline: [
-			{
-				$match: {
-					$expr: {
-						$and: [
-							{ $eq: ['$followingId', '$$localFollowingId'] },
-							{ $eq: ['$followerId', '$$localFollowerId'] },
-						],
-					},
-				},
-			},
-			{ $project: { _id: 0, followerId: 1, followingId: 1, myFollowing: { $literal: true } } },
-		],
-		as: 'meFollowed',
-	},
-});
 
 const followMemberPipeline = [
 	{ $match: { memberStatus: { $ne: MemberStatus.DELETE } } },
