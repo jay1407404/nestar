@@ -27,13 +27,19 @@ export class FollowResolver {
 
     @UseGuards(WithoutGuard)
     @Query(() => Followings)
-    public async getMemberFollowings(@Args('input') input: FollowInquiry): Promise<Followings> {
-        return this.followService.getMemberFollowings(input);
+    public async getMemberFollowings(
+        @Args('input') input: FollowInquiry,
+        @AuthMember('_id') memberId: Types.ObjectId | null,
+    ): Promise<Followings> {
+        return this.followService.getMemberFollowings(memberId, input);
     }
 
     @UseGuards(WithoutGuard)
     @Query(() => Followers)
-    public async getMemberFollowers(@Args('input') input: FollowInquiry): Promise<Followers> {
-        return this.followService.getMemberFollowers(input);
+    public async getMemberFollowers(
+        @Args('input') input: FollowInquiry,
+        @AuthMember('_id') memberId: Types.ObjectId | null,
+    ): Promise<Followers> {
+        return this.followService.getMemberFollowers(memberId, input);
     }
 }

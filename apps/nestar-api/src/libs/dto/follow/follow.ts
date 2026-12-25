@@ -1,6 +1,8 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 import type { Types } from 'mongoose';
 import { Member, TotalCounter } from '../member/member.js';
+import { MeLiked } from '../like/like.js';
+import { MeFollowed } from './me-followed.js';
 
 @ObjectType()
 export class Follow {
@@ -18,6 +20,12 @@ export class Follow {
 
     @Field(() => Date)
     updatedAt: Date;
+
+    @Field(() => [MeLiked], { nullable: true })
+    meLiked?: MeLiked[];
+
+    @Field(() => [MeFollowed], { nullable: true })
+    meFollowed?: MeFollowed[];
 }
 
 @ObjectType()

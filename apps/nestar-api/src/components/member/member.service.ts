@@ -14,6 +14,7 @@ import { ViewGroup } from '../../libs/enums/view.enum.js';
 import { LikeInput } from '../../libs/dto/like/like.input.js';
 import { LikeGroup } from '../../libs/enums/like.enum.js';
 import { LikeService } from '../like/like.service.js';
+import { lookupAuthMemberLiked } from '../../libs/config.js';
 
 @Injectable()
 export class MemberService {
@@ -106,8 +107,6 @@ export class MemberService {
                 await this.memberModel.findOneAndUpdate(search, { $inc: { memberViews: 1 } }, { new: true }).exec();
                 targetMember.memberViews++;
             }
-
-            // meLiked
             const likeInput = { memberId: memberId, likeRefId: targetId, likeGroup: LikeGroup.MEMBER };
             targetMember.meLiked = await this.likeService.checkLikeExistence(likeInput);
 
@@ -130,7 +129,11 @@ export class MemberService {
                 { $sort: sort },
                 {
                     $facet: {
-                        list: [{ $skip: (input.page - 1) * input.limit }, { $limit: input.limit }],
+                        list: [
+                            { $skip: (input.page - 1) * input.limit }, 
+                            { $limit: input.limit },
+                            lookupAuthMemberLiked(memberId),
+                        ],
                         metaCounter: [{ $count: 'total' }],
                     },
                 },

@@ -1,4 +1,5 @@
 import { ObjectId } from 'bson';
+import { MemberStatus } from './enums/member.enum.js';
 
 export const availableAgentSorts = ['createdAt', 'updatedAt', 'memberLikes', 'memberViews', 'memberRank'];
 export const availableMembersSorts = ['createdAt', 'updatedAt', 'memberLikes', 'memberViews'];
@@ -29,7 +30,7 @@ export const shapeIntoMongoObjectId = (target: any) => {
 	return typeof target === 'string' ? new ObjectId(target) : target;
 };
 
-export const lookupAuthMemberLiked = (memberId: T, targetRefId: string = '$_id') => {
+export const lookupAuthMemberLiked = (memberId: T | null, targetRefId: string = '$_id') => {
 	return {
 		$lookup: {
 			from: 'likes',
@@ -69,5 +70,51 @@ export const lookupMember = {
 		localField: 'memberId',
 		foreignField: '_id',
 		as: 'memberData',
+	},
+};
+
+export const lookupAuthMemberFollowed = (memberId: T | null, targetRefId: string = '$_id') => ({
+	$lookup: {
+		from: 'follows',
+		let: { localFollowingId: targetRefId, localFollowerId: memberId },
+		pipeline: [
+			{
+				$match: {
+					$expr: {
+						$and: [
+							{ $eq: ['$followingId', '$$localFollowingId'] },
+							{ $eq: ['$followerId', '$$localFollowerId'] },
+						],
+					},
+				},
+			},
+			{ $project: { _id: 0, followerId: 1, followingId: 1, myFollowing: { $literal: true } } },
+		],
+		as: 'meFollowed',
+	},
+});
+
+const followMemberPipeline = [
+	{ $match: { memberStatus: { $ne: MemberStatus.DELETE } } },
+	{ $project: { memberPassword: 0 as const } },
+];
+
+export const lookupFollowingData = {
+	$lookup: {
+		from: 'members',
+		localField: 'followingId',
+		foreignField: '_id',
+		pipeline: followMemberPipeline,
+		as: 'followingData',
+	},
+};
+
+export const lookupFollowerData = {
+	$lookup: {
+		from: 'members',
+		localField: 'followerId',
+		foreignField: '_id',
+		pipeline: followMemberPipeline,
+		as: 'followerData',
 	},
 };

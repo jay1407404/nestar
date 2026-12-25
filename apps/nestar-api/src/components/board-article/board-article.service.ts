@@ -4,8 +4,8 @@ import { LikeService } from '../like/like.service.js';
 import { LikeGroup } from '../../libs/enums/like.enum.js';
 import type { LikeInput } from '../../libs/dto/like/like.input.js';
 import { ViewService } from '../view/view.service.js';
-import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
-import { Message } from '../../libs/enums/common.enum.js';
+import { lookupAuthMemberLiked, lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
+import { Direction, Message } from '../../libs/enums/common.enum.js';
 import { BoardArticleStatus } from '../../libs/enums/board-article.enum.js';
 import { ViewGroup } from '../../libs/enums/view.enum.js';
 import type { StatisticModifier, T } from '../../libs/types/common.js';
@@ -110,50 +110,32 @@ export class BoardArticleService {
     }
 
     public async getBoardArticles(memberId: ObjectId | null, input: BoardArticlesInquiry): Promise<BoardArticles> {
-        const { page, limit, sort, direction, search } = input;
+        const { page, limit, search } = input;
+        const match: T = { articleStatus: BoardArticleStatus.ACTIVE };
+        const sort: T = { [input.sort ?? 'createdAt']: input.direction ?? Direction.DESC };
 
-        const match: T = {
-            articleStatus: BoardArticleStatus.ACTIVE,
-        };
-
-        const sortQuery: T = {
-            [sort ?? 'createdAt']: direction ?? -1,
-        };
-
-        if (search.memberId) {
-            match.memberId = shapeIntoMongoObjectId(search.memberId);
-        }
-
-        if (search.articleCategory) {
-            match.articleCategory = search.articleCategory;
-        }
-
-        if (search.text) {
-            match.articleTitle = {
-                $regex: new RegExp(search.text, 'i'),
-            };
-        }
+        if (search.memberId) match.memberId = shapeIntoMongoObjectId(search.memberId);
+        if (search.articleCategory) match.articleCategory = search.articleCategory;
+        if (search.text) match.articleTitle = { $regex: new RegExp(search.text, 'i') };
 
         const result = await this.boardArticleModel
-            .aggregate([
+            .aggregate<BoardArticles>([
                 { $match: match },
-                { $sort: sortQuery },
+                { $sort: sort },
                 {
                     $facet: {
                         list: [
                             { $skip: (page - 1) * limit },
                             { $limit: limit },
+                            lookupAuthMemberLiked(memberId),
                             lookupMember,
                             { $unwind: '$memberData' },
-                        ], 
-                        metaCounter: [
-                            { $count: 'total' },
                         ],
+                        metaCounter: [{ $count: 'total' }],
                     },
                 },
             ])
             .exec();
-
         if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
         return result[0];

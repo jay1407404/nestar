@@ -1,6 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { lookupAuthMemberFollowed, lookupAuthMemberLiked, lookupFollowerData, lookupFollowingData } from '../../libs/config.js';
+import type { T } from '../../libs/types/common.js';
 import { FollowInquiry } from '../../libs/dto/follow/follow.input.js';
 import { Follow, Followers, Followings } from '../../libs/dto/follow/follow.js';
 import { MeFollowed } from '../../libs/dto/follow/me-followed.js';
@@ -70,34 +72,59 @@ export class FollowService {
         return await this.followModel.exists(pair) ? [{ ...pair, myFollowing: true }] : [];
     }
 
-    public async getMemberFollowings(input: FollowInquiry): Promise<Followings> {
-        return this.getList<Followings>(input, 'followerId', 'followingId', 'followingData');
-    }
-
-    public async getMemberFollowers(input: FollowInquiry): Promise<Followers> {
-        return this.getList<Followers>(input, 'followingId', 'followerId', 'followerData');
-    }
-
-    private async getList<R extends Followers | Followings>(
-        input: FollowInquiry, key: 'followerId' | 'followingId',
-        related: 'followingId' | 'followerId', field: 'followingData' | 'followerData',
-    ): Promise<R> {
+    public async getMemberFollowings(memberId: Types.ObjectId | null, input: FollowInquiry): Promise<Followings> {
         const { page, limit, search } = input;
-        const id = this.parseId(search[key]);
-        const [result] = await this.followModel.aggregate<R>([
-            { $match: { [key]: id } },
-            { $sort: { [input.sort ?? 'createdAt']: input.direction ?? Direction.DESC, _id: 1 } },
-            { $lookup: { from: 'members', localField: related, foreignField: '_id', as: field } },
-            { $unwind: '$' + field },
-            { $match: { [field + '.memberStatus']: { $ne: MemberStatus.DELETE } } },
-            { $project: { [field + '.memberPassword']: 0 } },
-            {
-                $facet: {
-                    list: [{ $skip: (page - 1) * limit }, { $limit: limit }],
-                    metaCounter: [{ $count: 'total' }],
+        const match: T = { followerId: this.parseId(search?.followerId) };
+
+        const result = await this.followModel
+            .aggregate<Followings>([
+                { $match: match },
+                { $sort: { [input.sort ?? 'createdAt']: input.direction ?? Direction.DESC, _id: 1 } },
+                lookupFollowingData,
+                { $unwind: '$followingData' },
+                {
+                    $facet: {
+                        list: [
+                            { $skip: (page - 1) * limit },
+                            { $limit: limit },
+                            lookupAuthMemberLiked(memberId, '$followingId'),
+                            lookupAuthMemberFollowed(memberId, '$followingId'),
+                        ],
+                        metaCounter: [{ $count: 'total' }],
+                    },
                 },
-            },
-        ]).exec();
-        return result;
+            ])
+            .exec();
+        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+        return result[0];
+    }
+
+    public async getMemberFollowers(memberId: Types.ObjectId | null, input: FollowInquiry): Promise<Followers> {
+        const { page, limit, search } = input;
+        const match: T = { followingId: this.parseId(search?.followingId) };
+
+        const result = await this.followModel
+            .aggregate<Followers>([
+                { $match: match },
+                { $sort: { [input.sort ?? 'createdAt']: input.direction ?? Direction.DESC, _id: 1 } },
+                lookupFollowerData,
+                { $unwind: '$followerData' },
+                {
+                    $facet: {
+                        list: [
+                            { $skip: (page - 1) * limit },
+                            { $limit: limit },
+                            lookupAuthMemberLiked(memberId, '$followerId'),
+                            lookupAuthMemberFollowed(memberId, '$followerId'),
+                        ],
+                        metaCounter: [{ $count: 'total' }],
+                    },
+                },
+            ])
+            .exec();
+        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+        return result[0];
     }
 }
