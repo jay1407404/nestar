@@ -5,7 +5,7 @@ import type { HydratedDocument, InferSchemaType, Model, ObjectId, Types } from '
 import type PropertySchema from '../../schemas/Property.model.js';
 import type { Properties } from '../../libs/dto/property/property.js';
 import { lookupAuthMemberLiked, lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
-import { AgentPropertiesInquiry, AllPropertiesInquiry, PropertiesInquiry, PropertyInput } from '../../libs/dto/property/ptoperty.input.js';
+import { AgentPropertiesInquiry, AllPropertiesInquiry, OrdinaryInquiry, PropertiesInquiry, PropertyInput } from '../../libs/dto/property/ptoperty.input.js';
 import { PropertyStatus } from '../../libs/enums/property.enum.js';
 import { Direction, Message } from '../../libs/enums/common.enum.js';
 import { MemberService } from '../member/member.service.js';
@@ -173,6 +173,10 @@ export class PropertyService {
             });
         }
     }
+
+    public async getFavorites(memberId: ObjectId, input: OrdinaryInquiry): Promise<Properties> {
+    return await this.likeService.getFavoriteProperties(memberId, input);
+}
 
     public async getAgentProperties(memberId: ObjectId, input: AgentPropertiesInquiry): Promise<Properties> {
         const { propertyStatus } = input.search;

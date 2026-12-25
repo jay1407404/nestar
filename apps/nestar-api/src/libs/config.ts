@@ -66,43 +66,43 @@ export const lookupAuthMemberLiked = (memberId: T | null, targetRefId: string = 
 
 
 interface LookupAuthMemberFollowed {
-    followerId: T | null;
-    followingId: string;
+	followerId: T | null;
+	followingId: string;
 }
 
 export const lookupAuthMemberFollowed = (input: LookupAuthMemberFollowed) => {
-    const { followerId, followingId } = input;
-    return {
-        $lookup: {
-            from: 'follows',
-            let: {
-                localFollowerId: followerId,
-                localFollowingId: followingId,
-                localMyFollowing: true,
-            },
-            pipeline: [
-                {
-                    $match: {
-                        $expr: {
-                            $and: [
-                                { $eq: ['$followerId', '$$localFollowerId'] },
-                                { $eq: ['$followingId', '$$localFollowingId'] },
-                            ],
-                        },
-                    },
-                },
-                {
-                    $project: {
-                        _id: 0,
-                        followerId: 1,
-                        followingId: 1,
-                        myFollowing: '$$localMyFollowing',
-                    },
-                },
-            ],
-            as: 'meFollowed',
-        },
-    };
+	const { followerId, followingId } = input;
+	return {
+		$lookup: {
+			from: 'follows',
+			let: {
+				localFollowerId: followerId,
+				localFollowingId: followingId,
+				localMyFollowing: true,
+			},
+			pipeline: [
+				{
+					$match: {
+						$expr: {
+							$and: [
+								{ $eq: ['$followerId', '$$localFollowerId'] },
+								{ $eq: ['$followingId', '$$localFollowingId'] },
+							],
+						},
+					},
+				},
+				{
+					$project: {
+						_id: 0,
+						followerId: 1,
+						followingId: 1,
+						myFollowing: '$$localMyFollowing',
+					},
+				},
+			],
+			as: 'meFollowed',
+		},
+	};
 };
 
 export const lookupMember = {
@@ -138,3 +138,14 @@ export const lookupFollowerData = {
 		as: 'followerData',
 	},
 };
+
+
+export const lookupFavorite = {
+	$lookup: {
+		from: 'members',
+		localField: 'favoriteProperty.memberId',
+		foreignField: '_id',
+		as: 'favoriteProperty.memberData',
+	},
+};
+
