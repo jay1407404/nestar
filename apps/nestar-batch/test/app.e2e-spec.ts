@@ -2,15 +2,20 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
-import { NestarBatchModule } from '../src/batch.module.js';
+import { SchedulerRegistry } from '@nestjs/schedule';
+import { DatabaseModule } from '../src/database/database.module.js';
+import { BatchModule } from '../src/batch.module.js';
 
-describe('NestarBatchController (e2e)', () => {
+describe('BatchController (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [NestarBatchModule],
-    }).compile();
+      imports: [BatchModule],
+    })
+      .overrideModule(DatabaseModule)
+      .useModule(class TestDatabaseModule {})
+      .compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();
@@ -20,7 +25,12 @@ describe('NestarBatchController (e2e)', () => {
     return request(app.getHttpServer())
       .get('/')
       .expect(200)
-      .expect('Hello World!');
+      .expect('Welcome to Nestar BATCH   Server!');
+  });
+
+  it('registers all three batch jobs', () => {
+    const jobs = app.get(SchedulerRegistry).getCronJobs();
+    expect([...jobs.keys()].sort()).toEqual(['BATCH_ROLLBACK', 'BATCH_TOP_AGENTS', 'BATCH_TOP_PROPERTIES']);
   });
 
   afterEach(async () => {
