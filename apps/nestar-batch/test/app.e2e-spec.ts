@@ -1,3 +1,4 @@
+import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -15,6 +16,8 @@ describe('BatchController (e2e)', () => {
     })
       .overrideModule(DatabaseModule)
       .useModule(class TestDatabaseModule {})
+      .overrideProvider(getModelToken('Property')).useValue({})
+      .overrideProvider(getModelToken('Member')).useValue({})
       .compile();
 
     app = moduleFixture.createNestApplication();

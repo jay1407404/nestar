@@ -14,38 +14,38 @@ export class BatchController {
     this.logger.debug('BATCH SERVER READY!');
   }
 
-  @Cron('00  * * * *', { name: BATCH_ROLLBACK })
-  public async batchRollback() {
+  @Cron('00 * * * * *', { name: BATCH_ROLLBACK })
+public async batchRollback() {
     try {
-      this.logger['context'] = BATCH_ROLLBACK;
-      this.logger.debug('EXECUTED!');
-      await this.batchService.batchRollback();
+        this.logger['context'] = BATCH_ROLLBACK;
+        this.logger.debug('EXECUTED!');
+        await this.batchService.batchRollback();
     } catch (err) {
-      this.logger.error(err);
+        this.logger.error(err);
     }
-  }
+}
 
-  @Cron('20  * * * *', { name: BATCH_TOP_PROPERTIES })
-  public async batchProperties() {
+@Cron('20 * * * * *', { name: BATCH_TOP_PROPERTIES })
+public async batchTopProperties() {
     try {
-      this.logger['context'] = BATCH_TOP_PROPERTIES;
-      this.logger.debug('EXECUTED!');
-      await this.batchService.batchProperties();
+        this.logger['context'] = BATCH_TOP_PROPERTIES;
+        this.logger.debug('EXECUTED!');
+        await this.batchService.batchTopProperties();
     } catch (err) {
-      this.logger.error(err);
+        this.logger.error(err);
     }
-  }
+}
 
-  @Cron('40  * * * *', { name: BATCH_TOP_AGENTS })
-  public async batchAgents() {
+@Cron('40 * * * * *', { name: BATCH_TOP_AGENTS })
+public async batchTopAgents() {
     try {
-      this.logger['context'] = BATCH_TOP_AGENTS;
-      this.logger.debug('EXECUTED!');
-      await this.batchService.batchAgents();
+        this.logger['context'] = BATCH_TOP_AGENTS;
+        this.logger.debug('EXECUTED!');
+        await this.batchService.batchTopAgents();
     } catch (err) {
-      this.logger.error(err);
+        this.logger.error(err);
     }
-  }
+}
 
 
   /*
