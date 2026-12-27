@@ -9,6 +9,7 @@ import { AppResolver } from './app.resolver.js';
 import { ComponentsModule } from './components/components.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { T } from './libs/types/common.js';
+import { SocketModule } from './socket/socket.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -33,7 +34,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     },
     }),
 ComponentsModule,
-  DatabaseModule, 
+  DatabaseModule,
+  SocketModule, 
   ],
 controllers: [AppController],
   providers: [AppService, AppResolver],

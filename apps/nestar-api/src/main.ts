@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { WsAdapter } from '@nestjs/platform-ws';
 import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 import { LoggingInterceptor } from './libs/interceptor/Logging.interceptor.js';
@@ -13,6 +14,8 @@ async function bootstrap() {
   app.enableCors({ origin: true, credentials: true});
 
   app.use(['/upload', '/uploads'], express.static('./uploads'));
+
+  app.useWebSocketAdapter(new WsAdapter(app));
   await app.listen(process.env.PORT_API ?? 3000);
 }
 await bootstrap();
