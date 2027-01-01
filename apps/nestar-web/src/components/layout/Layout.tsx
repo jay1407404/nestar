@@ -8,7 +8,7 @@ function Header() {
 	return (
 		<header>
 			<Link className="brand" href="/">Nestar</Link>
-			<nav>
+			<nav aria-label="Main">
 				<Link href="/" aria-current={pathname === '/' ? 'page' : undefined}>Home</Link>
 				<Link href="/property" aria-current={pathname === '/property' ? 'page' : undefined}>Properties</Link>
 			</nav>
@@ -17,7 +17,12 @@ function Header() {
 }
 
 function Footer() {
-	return <footer><strong>Nestar</strong><span>South Korea</span></footer>;
+	return (
+		<footer>
+			<Link href="/"><strong>Nestar</strong></Link>
+			<Link href="/property">Homes in South Korea →</Link>
+		</footer>
+	);
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
