@@ -29,7 +29,7 @@ export default function Properties({ city, page, list, hasNext }: Props) {
 	const title = 'Properties in ' + (city || 'South Korea');
 	const href = (page: number) => '/property?city=' + city + '&page=' + page;
 	return (
-		<>
+		<div className="property-page">
 			<Head>
 				<title>{title + ' | Nestar'}</title>
 				<meta name="description" content={'Browse homes in ' + (city || 'South Korea') + ' on Nestar.'} key="description" />
@@ -38,29 +38,38 @@ export default function Properties({ city, page, list, hasNext }: Props) {
 			<div className="cities">
 				{['', ...locations].map((name) => (
 					<Button key={name} component={Link} href={name ? '/property?city=' + name : '/property'}
+						aria-current={city === name ? 'page' : undefined}
 						variant={city === name ? 'contained' : 'outlined'}>{name || 'All'}</Button>
 				))}
 			</div>
 			{!list && <Alert severity="warning">Listings are unavailable. Please try again later.</Alert>}
-			{list?.length === 0 && <p>No properties found on this page.</p>}
+			{list?.length === 0 && <div className="empty">
+				<h2>No properties found on this page.</h2>
+				{(city || page > 1) && <Button component={Link} href="/property">View all properties →</Button>}
+			</div>}
 			<div className="grid">
 				{list?.map((property) => {
 					const image = property.propertyImages[0]?.replace(/^\/+/, '');
 					return (
-						<Card key={property._id} variant="outlined">
+						<Card component="article" key={property._id} variant="outlined">
 							<img src={image ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3007') + '/' + image : '/seoul.svg'}
 								alt="" loading="lazy" />
 							<CardContent>
 								<small>{property.propertyType} · {property.propertySquare} m²</small>
 								<h2>{property.propertyTitle}</h2>
-								{property.propertyAddress}
+								<p>{property.propertyAddress}</p>
 							</CardContent>
 						</Card>
 					);
 				})}
 			</div>
-			{page > 1 && <Button component={Link} href={href(page - 1)}>← Previous</Button>}
-			{hasNext && page < 10000 && <Button component={Link} href={href(page + 1)}>Next →</Button>}
-		</>
+			{(page > 1 || hasNext) && (
+				<nav aria-label="Property pages">
+					{page > 1 && <Button component={Link} href={href(page - 1)}>← Previous</Button>}
+					<span>Page {page}</span>
+					{hasNext && page < 10000 && <Button component={Link} href={href(page + 1)}>Next →</Button>}
+				</nav>
+			)}
+		</div>
 	);
 }
